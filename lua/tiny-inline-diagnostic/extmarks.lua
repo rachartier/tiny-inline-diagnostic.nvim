@@ -115,6 +115,42 @@ function M.get_extmarks_on_line(bufnr, linenr, col)
   })
 end
 
+---Whether another namespace has virtual lines attached to any buffer line in
+---[first, last] (0-indexed, inclusive).
+---Overlay-rendered diagnostic chunks are painted onto the following *buffer*
+---lines, while virtual lines are drawn between buffer lines: a foreign virtual
+---line inserted in the span would visually split the diagnostic block in two.
+---@param bufnr number
+---@param first number
+---@param last number
+---@return boolean
+function M.has_foreign_virt_lines(bufnr, first, last)
+  if not is_valid_buffer(bufnr) then
+    return false
+  end
+
+  local ok, marks = pcall(vim.api.nvim_buf_get_extmarks, bufnr, -1, { first, 0 }, { last, -1 }, {
+    details = true,
+    overlap = true,
+  })
+  if not ok then
+    return false
+  end
+
+  for _, mark in ipairs(marks) do
+    local detail = mark[4]
+    if
+      detail.ns_id ~= DIAGNOSTIC_NAMESPACE
+      and detail.virt_lines
+      and not vim.tbl_isempty(detail.virt_lines)
+    then
+      return true
+    end
+  end
+
+  return false
+end
+
 ---Handle other extmarks
 ---@param bufnr number
 ---@param curline number
@@ -195,6 +231,26 @@ function M.create_extmarks(
       virt_priority
     )
 
+    return
+  end
+
+  -- Other plugins' virtual lines (todo comments, code lens, ...) render
+  -- between buffer lines, so an overlay-rendered diagnostic would be split by
+  -- them. Fall back to real virt_lines so the whole block stays contiguous.
+  if
+    #virt_lines > 1 and M.has_foreign_virt_lines(bufnr, diag_line, diag_line + #virt_lines - 1)
+  then
+    extmark_writer.create_wrapped_extmarks(
+      bufnr,
+      DIAGNOSTIC_NAMESPACE,
+      diag_line,
+      virt_lines,
+      win_col,
+      offset,
+      signs_offset,
+      need_to_be_under,
+      virt_priority
+    )
     return
   end
 
