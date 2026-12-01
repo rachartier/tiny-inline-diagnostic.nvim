@@ -52,6 +52,52 @@ T["handle_other_extmarks"]["calculates offset from eol extmarks"] = function()
   end)
 end
 
+T["handle_other_extmarks"]["measures virtual text by display width"] = function()
+  H.with_buf({ "test line" }, function(buf)
+    local ns = vim.api.nvim_create_namespace("test_ns_width")
+    vim.api.nvim_buf_set_extmark(buf, ns, 0, 0, {
+      virt_text = { { "中文", "Comment" }, { "ab", "Comment" } },
+      virt_text_pos = "eol",
+    })
+
+    local offset = extmarks.handle_other_extmarks(buf, 0, 0)
+    MiniTest.expect.equality(offset, 6)
+  end)
+end
+
+T["has_foreign_virt_lines"] = MiniTest.new_set()
+
+T["has_foreign_virt_lines"]["returns false without virtual lines"] = function()
+  H.with_buf({ "line 1", "line 2" }, function(buf)
+    MiniTest.expect.equality(extmarks.has_foreign_virt_lines(buf, 0, 1), false)
+  end)
+end
+
+T["has_foreign_virt_lines"]["detects virtual lines in the range"] = function()
+  H.with_buf({ "line 1", "line 2", "line 3" }, function(buf)
+    local ns = vim.api.nvim_create_namespace("test_ns_virt_lines")
+    vim.api.nvim_buf_set_extmark(buf, ns, 1, 0, {
+      virt_lines = { { { "lens", "Comment" } } },
+      virt_lines_above = true,
+    })
+
+    MiniTest.expect.equality(extmarks.has_foreign_virt_lines(buf, 0, 1), true)
+    MiniTest.expect.equality(extmarks.has_foreign_virt_lines(buf, 2, 2), false)
+  end)
+end
+
+T["has_foreign_virt_lines"]["ignores its own namespace"] = function()
+  H.with_buf({ "line 1", "line 2" }, function(buf)
+    local ns = vim.api.nvim_get_namespaces()["TinyInlineDiagnostic"]
+      or vim.api.nvim_create_namespace("TinyInlineDiagnostic")
+    vim.api.nvim_buf_set_extmark(buf, ns, 1, 0, {
+      virt_lines = { { { "own", "Comment" } } },
+    })
+
+    MiniTest.expect.equality(extmarks.has_foreign_virt_lines(buf, 0, 1), false)
+  end)
+end
+
 T["count_inlay_hints_characters"] = MiniTest.new_set()
 
 T["count_inlay_hints_characters"]["returns 0 for line without hints"] = function()
@@ -211,6 +257,56 @@ T["create_extmarks"]["uses virt_lines when the diagnostic line soft-wraps"] = fu
     local marks = get_diag_extmarks(buf)
     MiniTest.expect.equality(#marks, 1)
     MiniTest.expect.equality(#marks[1][4].virt_lines, 1)
+  end)
+end
+
+T["create_extmarks"]["renders as virt_lines when foreign virtual lines split the span"] = function()
+  H.with_win_buf({ "short", "line 2", "line 3" }, { 1, 0 }, nil, function(buf)
+    local foreign_ns = vim.api.nvim_create_namespace("test_ns_foreign_virt_lines")
+    vim.api.nvim_buf_set_extmark(buf, foreign_ns, 1, 0, {
+      virt_lines = { { { "todo", "Comment" } } },
+      virt_lines_above = true,
+    })
+
+    local opts = {
+      options = { multilines = false },
+    }
+    local virt_lines = {
+      { { "diag", "DiagnosticError" } },
+      { { "more", "DiagnosticError" } },
+    }
+
+    extmarks.create_extmarks(opts, buf, 0, {}, virt_lines, 0, 2, false, 100)
+
+    local marks = get_diag_extmarks(buf)
+    MiniTest.expect.equality(#marks, 1)
+    MiniTest.expect.equality(marks[1][2], 0)
+    MiniTest.expect.equality(#marks[1][4].virt_lines, 1)
+  end)
+end
+
+T["create_extmarks"]["keeps overlay mode when foreign virtual lines are outside the span"] = function()
+  H.with_win_buf({ "short", "line 2", "line 3" }, { 1, 0 }, nil, function(buf)
+    local foreign_ns = vim.api.nvim_create_namespace("test_ns_foreign_far")
+    vim.api.nvim_buf_set_extmark(buf, foreign_ns, 2, 0, {
+      virt_lines = { { { "todo", "Comment" } } },
+      virt_lines_above = true,
+    })
+
+    local opts = {
+      options = { multilines = false },
+    }
+    local virt_lines = {
+      { { "diag", "DiagnosticError" } },
+      { { "more", "DiagnosticError" } },
+    }
+
+    extmarks.create_extmarks(opts, buf, 0, {}, virt_lines, 0, 2, false, 100)
+
+    local marks = get_diag_extmarks(buf)
+    for _, mark in ipairs(marks) do
+      MiniTest.expect.equality(mark[4].virt_lines, nil)
+    end
   end)
 end
 
