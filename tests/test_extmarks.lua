@@ -52,6 +52,19 @@ T["handle_other_extmarks"]["calculates offset from eol extmarks"] = function()
   end)
 end
 
+T["handle_other_extmarks"]["measures virtual text by display width"] = function()
+  H.with_buf({ "test line" }, function(buf)
+    local ns = vim.api.nvim_create_namespace("test_ns_width")
+    vim.api.nvim_buf_set_extmark(buf, ns, 0, 0, {
+      virt_text = { { "中文", "Comment" }, { "ab", "Comment" } },
+      virt_text_pos = "eol",
+    })
+
+    local offset = extmarks.handle_other_extmarks(buf, 0, 0)
+    MiniTest.expect.equality(offset, 6)
+  end)
+end
+
 T["has_foreign_virt_lines"] = MiniTest.new_set()
 
 T["has_foreign_virt_lines"]["returns false without virtual lines"] = function()

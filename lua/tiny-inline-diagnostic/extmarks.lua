@@ -162,13 +162,15 @@ function M.handle_other_extmarks(bufnr, curline, col)
 
   for _, extmark in ipairs(extmarks) do
     local detail = extmark[4]
-    if
-      (detail.virt_text_pos == "eol" or detail.virt_text_pos == "win_col")
-      and detail.virt_text
-      and detail.virt_text[1]
-      and detail.virt_text[1][1]
-    then
-      offset = offset + #detail.virt_text[1][1]
+    local pos = detail.virt_text_pos
+    -- Measure in display cells (not bytes) and include every chunk: virtual
+    -- text is often CJK or composed of multiple pieces.
+    if (pos == "eol" or pos == "inline" or pos == "win_col") and detail.virt_text then
+      for _, chunk in ipairs(detail.virt_text) do
+        if type(chunk[1]) == "string" then
+          offset = offset + utils.display_width(chunk[1])
+        end
+      end
     end
   end
 
