@@ -1,5 +1,5 @@
 *tiny-inline-diagnostic.nvim.txt*
-                         For Neovim >= 0.10.0    Last change: 2026 November 25
+                         For Neovim >= 0.10.0    Last change: 2026 December 10
 
 ==============================================================================
 Table of Contents              *tiny-inline-diagnostic.nvim-table-of-contents*
@@ -18,7 +18,7 @@ Table of Contents              *tiny-inline-diagnostic.nvim-table-of-contents*
 2. Links                                   |tiny-inline-diagnostic.nvim-links|
 
 ==============================================================================
-1. tiny-inline-diagnostic.nvim*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim*
+1. tiny-inline-diagnostic.nvim *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim*
 
 
 <https://github.com/rachartier/tiny-inline-diagnostic.nvim/actions/workflows/ci.yml>
@@ -29,7 +29,7 @@ A Neovim plugin for displaying inline diagnostic messages with customizable
 styles and icons.
 
 
-TABLE OF CONTENTS*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-table-of-contents*
+TABLE OF CONTENTS *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-table-of-contents*
 
 - |tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-requirements|
 - |tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-installation|
@@ -44,12 +44,12 @@ TABLE OF CONTENTS*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-table-
 - |tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-troubleshooting|
 
 
-REQUIREMENTS*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-requirements*
+REQUIREMENTS *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-requirements*
 
 - Neovim >= 0.10
 
 
-INSTALLATION*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-installation*
+INSTALLATION *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-installation*
 
 
 LAZY.NVIM ~
@@ -175,7 +175,7 @@ RELATED DIAGNOSTICS (BY DEFAULT) ~
 
 
 
-CONFIGURATION*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-configuration*
+CONFIGURATION *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-configuration*
 
 >lua
     require("tiny-inline-diagnostic").setup({
@@ -452,7 +452,7 @@ doesn’t modify the original `open_float` behavior beyond adding the
 disable/enable logic.
 
 
-INTEGRATIONS*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-integrations*
+INTEGRATIONS *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-integrations*
 
 
 SIDEKICK.NVIM ~
@@ -495,7 +495,7 @@ This setup listens for `SidekickNesShow` and `SidekickNesHide` events to toggle
 the diagnostics accordingly.
 
 
-COMPARISON WITH NEOVIM’S BUILT-IN VIRTUAL_LINES*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-comparison-with-neovim’s-built-in-virtual_lines*
+COMPARISON WITH NEOVIM’S BUILT-IN VIRTUAL_LINES *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-comparison-with-neovim’s-built-in-virtual_lines*
 
 As of Neovim 0.11, the diagnostic system supports a `virtual_lines` option (see
 neovim/neovim#31959 <https://github.com/neovim/neovim/pull/31959>). This
@@ -518,7 +518,7 @@ having extensive customization options, `tiny-inline-diagnostic.nvim` provides
 a cleaner, more flexible alternative.
 
 
-TROUBLESHOOTING*tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-troubleshooting*
+TROUBLESHOOTING *tiny-inline-diagnostic.nvim-tiny-inline-diagnostic.nvim-troubleshooting*
 
 - **Colors wrong**: Adjust `hi` table or `mixing_color`
 - **Default diagnostics show**: Add `vim.diagnostic.config({ virtual_text = false })`
