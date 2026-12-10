@@ -439,7 +439,8 @@ function M.get_chunks(opts, diags_on_line, diag_index, diag_line, cursor_line, b
     local location_info = ""
     if diag.related_location and diag.related_location.uri then
       local uri = diag.related_location.uri
-      local filename = vim.uri_to_fname(uri)
+      local uri_to_fname = vim.uri and vim.uri.to_fname or vim.uri_to_fname
+      local filename = uri_to_fname(uri)
       local short_name = vim.fn.fnamemodify(filename, ":t")
       if diag.related_location.range and diag.related_location.range.start then
         local line_num = diag.related_location.range.start.line + 1
